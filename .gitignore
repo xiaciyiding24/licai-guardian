@@ -1,0 +1,30 @@
+# Python caches and virtual environments
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+
+# Local configuration and secrets
+.env
+.env.*
+
+# Local databases and run artifacts
+*.db
+*.sqlite
+*.db-journal
+*.db-wal
+*.db-shm
+*.log
+*.tmp
+
+# Build and export artifacts
+dist/
+build/
+*.zip
+*.egg-info/
+
+# Editor / OS
+.DS_Store
+Thumbs.db
+desktop.ini
