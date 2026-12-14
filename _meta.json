@@ -1,0 +1,21 @@
+{
+  "_name": "licai-guardian",
+  "version": "2.4.0",
+  "date": "2026-12-10",
+  "author": "meng24",
+  "description": "小白理财防坑顾问——语音/对话防忽悠（27 条话术红旗，录音转写与实时文字）+ 支持全部金融产品品类（存款/基金/理财/保险/股票/债券/私募/信托/黄金/养老/期货衍生品，11 类路由）的购买前查验与经理人靠谱度，按风险画像匹配推荐；查验结果自动落 SQLite 历史库并支持写入/读回 ima、Dify、Notion、语雀、思源、Obsidian 等 11 类知识库，含复查对比与收益质量/三笔账增强；真实收益测算（保险 IRR / A-C 份额费率临界点 / 持仓集中度体检）；零依赖 MCP 工具服务（20 个工具）。v2.3 补 FAQ/反模式与首跑走查文档、能力边界与参考文档分层索引；v2.4 修复结论降级/画像档位矛盾/查不到崩溃等十项缺陷，补最差一年与 MCP 自动落库。",
+  "entry": "SKILL.md",
+  "data_sources": [
+    "fund.eastmoney.com (pingzhongdata / F10 / rankhandler / manager)",
+    "chinawealth.com.cn (人工核验指引)",
+    "amac.org.cn / iachina.cn / sac.net.cn / cninfo.com.cn (人工核验入口)"
+  ],
+  "knowledge_targets": [
+    "本地: markdown / obsidian / sqlite / json / csv",
+    "联网: ima(腾讯) / dify / notion / yuque / siyuan / flomo"
+  ],
+  "interfaces": [
+    "CLI: scripts/*.py（每个模块可 --help 独立运行）",
+    "MCP: scripts/mcp_server.py（stdio 行分隔 JSON-RPC，工具数由 --list-tools 反查）"
+  ]
+}
