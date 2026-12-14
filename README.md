@@ -21,7 +21,9 @@
 
 > Install this skill: https://github.com/xiaciyiding24/licai-guardian . Read SKILL.md and install its dependencies. Then use talk_analyzer.py to scan this manager pitch — “保本保息，稳赚不赔” (guaranteed principal and interest, no loss) — and explain each hit: what the salesperson said, what it really means, what to ask next, and where to verify officially.
 
-[![Download ZIP](https://img.shields.io/badge/Download_ZIP-2ea44f?style=for-the-badge&logo=github&logoColor=white)](https://github.com/xiaciyiding24/licai-guardian/releases/latest/download/licai-guardian.zip) [![All_25_Skills](https://img.shields.io/badge/All_25_Skills-0969da?style=for-the-badge&logo=github&logoColor=white)](https://github.com/xiaciyiding24/xiaciyiding24)
+[![Download ZIP](https://img.shields.io/badge/Download_ZIP-2ea44f?style=for-the-badge&logo=github&logoColor=white)](https://github.com/xiaciyiding24/licai-guardian/releases/latest/download/licai-guardian.zip) [![All_29_Skills](https://img.shields.io/badge/All_29_Skills-0969da?style=for-the-badge&logo=github&logoColor=white)](https://github.com/xiaciyiding24/xiaciyiding24)
+
+⭐ [喜欢就点个 Star / Star this repo](https://github.com/xiaciyiding24/licai-guardian/stargazers) — 你的 Star 会帮助更多人发现这个 Skill。/ Your star helps more people discover it.
 
 **手动安装**：下载仓库或 Release ZIP 后，在仓库根目录执行：
 
