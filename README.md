@@ -4,9 +4,9 @@
 
 ![封面：小白理财防坑顾问 — Licai Guardian](assets/cover.png)
 
-> **中文** | 买之前先做独立查验：27 条话术红旗、11 类产品核验、经理背调、保险 IRR / A-C 费率 / 持仓体检，查验自动存档并接入 11 类知识库；只做购买前核对，不构成投资建议。
+> **中文** · 小白理财防坑顾问：买前查产品底细、经理背景与 27 条销售话术红旗，算保险 IRR、A/C 费率与持仓体检；只做核验，不荐股
 >
-> **English** | Independent verification before you buy: scan 27 sales-talk red flags, screen 11 product categories, research fund managers, and test insurance IRR, A/C fee break-even and portfolio concentration. Local archive, 11 knowledge-base targets. Educational checks only — not financial advice.
+> **English** · Licai Guardian: pre-purchase checks on products, manager backgrounds and 27 sales-talk red flags, plus insurance IRR, A/C fee break-even and portfolio checkups
 
 **中文** · [⚡ 30 秒上手](#quickstart) · [English ↓](#english) · [下载 ZIP](https://github.com/xiaciyiding24/licai-guardian/releases/latest/download/licai-guardian.zip)
 
