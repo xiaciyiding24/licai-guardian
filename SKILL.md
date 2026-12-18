@@ -21,6 +21,9 @@ description_en: >
 description: >-
   小白理财防坑顾问（licai-guardian）：在购买理财产品之前做独立查验，识破银行/券商客户经理的忽悠话术。支持基金、银行理财、保险、存款、券商、信托等 11 类产品：27 条话术红旗扫描、产品红旗体检与登记编码格式核验、基金经理背调、风险画像问卷、保险 IRR / A-C 份额费率临界 / 持仓体检；自动落 SQLite 查验历史，可同步 11 类知识库与调用 20 个 MCP 工具。当用户说“经理推荐这个靠谱吗”“保本保息能信吗”“这个保险划算吗”“帮我查查基金经理/持仓”或发来客户经理的聊天/录音时使用。
 
+license: MIT
+author: "Skill of Me"
+allowed-tools: Bash, Read, Write, Edit, Glob, Grep, WebFetch, WebSearch
 ---
 
 # 小白理财防坑顾问（licai-guardian）
