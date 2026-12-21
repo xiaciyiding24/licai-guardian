@@ -8,6 +8,8 @@
 >
 > **English** · Licai Guardian: pre-purchase checks on products, manager backgrounds and 27 sales-talk red flags, plus insurance IRR, A/C fee break-even and portfolio checkups
 
+**Start here / 从这里开始** · [⚡ Quickstart / 30 秒上手](#quickstart) · [English](#english) · [Download ZIP / 下载](https://github.com/xiaciyiding24/licai-guardian/releases/latest/download/licai-guardian.zip) · [All 29 Skills / 全部合集](https://github.com/xiaciyiding24/xiaciyiding24)
+
 **中文** · [⚡ 30 秒上手](#quickstart) · [English ↓](#english) · [下载 ZIP](https://github.com/xiaciyiding24/licai-guardian/releases/latest/download/licai-guardian.zip)
 
 <a id="quickstart"></a>
@@ -257,6 +259,13 @@ Requires Python 3.8+ and `requests>=2.28`, the only mandatory package in `requir
 - Test counts in the Chinese version log are release-time records. On the current Windows / Python 3.14 environment, 17 subprocess-dependent pytest cases fail; run `python -m pytest -q` yourself rather than assuming the suite is green.
 
 ---
+
+
+
+## 使用边界 / Usage boundaries
+
+- **中文**：请先阅读 `SKILL.md` 与仓库内的 `references/`；核验输入、来源、假设与输出，再用于实际决策。涉及外部发送、提交、付款、投资或隐私数据时，最终操作由用户确认。
+- **English**: Read `SKILL.md` and the repository references first. Verify inputs, sources, assumptions and outputs before acting. For external messages, submissions, payments, investments or private data, the user should make the final decision.
 
 ## License / 许可
 
