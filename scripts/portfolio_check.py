@@ -691,14 +691,18 @@ def to_store_payload(res, plan=None):
     }
 
 
-def store_result(res, db_path=None):
-    """体检结果归档；存档失败绝不阻断分析主流程（返回 {"error": ...}）。"""
+def store_result(res, plan=None, db_path=None):
+    """体检结果归档；存档失败绝不阻断分析主流程（返回 {"error": ...}）。
+
+    plan 是再平衡方案（MCP 工具会单独算好后传进来）；旧签名把 plan 当 db_path
+    收下，abspath(list) 报错后被吞掉，工具出结果却一条档案都没有（v2.5 修）。
+    """
     try:
         try:
             from . import check_store
         except ImportError:
             import check_store
-        return check_store.save_check(to_store_payload(res), db_path=db_path)
+        return check_store.save_check(to_store_payload(res, plan), db_path=db_path)
     except Exception as e:  # noqa: BLE001
         return {"error": str(e)}
 
@@ -794,11 +798,14 @@ def render_md(res, plan=None):
         lines += ["", "调整金额带 + 的是买入补上、带 - 的是赎回卖出（表里已写明动作）。"
                       "一次挪一档就够了，别一天做完；分 2-3 周走，顺便看清赎回费率和持有天数。", ""]
         if any(p.get("类别") == "其他/未核验" for p in plan):
-            # 目标金额是按全部资金算的，未核验那部分一旦被归类，缺口就会变——必须说明
-            lines += ["", "> 口径提醒：上面三类按你的全部资金（%s）算目标，"
-                          "而「其他/未核验」那一行还没定类型，所以买入金额是**上限**。"
-                          "先联网补齐数据（去掉 `--offline`）再看真实缺口，"
-                          "别按这张表立刻下单。" % _money(total), ""]
+            # 与 rebalance_plan 的口径一致：目标金额按已核验资金分配，未核验部分不参与
+            unverified = _num(next((p.get("当前金额") for p in plan
+                                    if p.get("类别") == "其他/未核验"), 0), 0.0) or 0.0
+            verified = max(0.0, total - max(0.0, unverified))
+            lines += ["", "> 口径提醒：三类目标金额按**已核验资金**（%s）分配，"
+                          "「其他/未核验」那部分先不动、不参与再平衡。"
+                          "先联网补齐数据（去掉 `--offline`）再重算，别按这张表立刻下单。"
+                          % _money(verified), ""]
     else:
         lines += ["## 五、再平衡", "",
                   "- 没给出风险档位（或组合总金额为 0），暂不生成目标配比。"
@@ -874,7 +881,8 @@ def _print_summary(res, plan=None):
                      "待核验" if p["目标占比%"] is None else "%s%%" % p["目标占比%"],
                      _signed(p["调整金额"])))
         if any(p["类别"] == "其他/未核验" for p in plan):
-            print("  口径提醒：买入金额是按全部资金算的上限，先联网补齐数据再看真实缺口。")
+            print("  口径提醒：目标金额按已核验资金计算，未核验部分先不动；"
+                  "联网补齐数据后再重算缺口。")
     print("-" * 60)
     print("下一步动作：")
     for i, a in enumerate(_next_actions(res), 1):

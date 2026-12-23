@@ -555,7 +555,8 @@ def test_public_api_signatures_for_mcp_server():
                              "monthly_expense=None, label='', cash_amount=None)")
     assert sig["rebalance_plan"] == "(res, risk=None)"
     assert sig["render_md"] == "(res, plan=None)"
-    assert sig["store_result"] == "(res, db_path=None)"
+    # v2.5 起 MCP 用关键字传再平衡方案：store_result(res, plan=None, db_path=None)
+    assert sig["store_result"] == "(res, plan=None, db_path=None)"
     assert sig["main"] == "(argv=None) -> int"
 
 

@@ -45,7 +45,10 @@ KIND_LABEL = {
     'screener': '初筛池',
     'insurance': '保险IRR测算', 'fee': '费率临界点', 'portfolio': '持仓体检',
 }
-COMPARE_KINDS = ('fund', 'manager', 'wmp', 'insurance', 'fee', 'portfolio')
+# 固定 code 的"组合/问卷"不是单一产品，跨对象的 compare 会把两个不同组合
+# 当成同一只产品算"新增/消失红旗"（v2.5 修），复查对比只留给有稳定产品代码的品类。
+COMPARE_KINDS = ('fund', 'manager', 'wmp', 'insurance', 'fee')
+SINGLETON_KINDS = ('profile', 'portfolio')
 LEVELS = ('red', 'warn', 'info', 'ok')
 LEVEL_ICON = {'red': '🔴', 'warn': '🟡', 'info': 'ℹ️', 'ok': '✅'}
 
@@ -167,6 +170,21 @@ def make_check_id(kind, code, check_date, seed='') -> str:
     return f'{kind}:{hashlib.md5(str(seed).encode("utf-8")).hexdigest()[:12]}:{check_date}'
 
 
+def _object_fingerprint(payload: dict) -> str:
+    """固定 code 类型（profile/portfolio）的对象指纹：取自 extra 里的稳定字段。
+
+    不能用生成时间/verdict 之类会变的值——同一对象重跑必须落回同一 check_id。
+    """
+    extra = payload.get('extra') or {}
+    if payload.get('kind') == 'profile':
+        basis = {'answers': extra.get('answers'), 'level': payload.get('name')}
+    else:
+        basis = {'name': payload.get('name'), 'risk': payload.get('risk_level'),
+                 '合计': extra.get('合计'), '构成': extra.get('构成')}
+    blob = json.dumps(basis, ensure_ascii=False, sort_keys=True, default=str)
+    return hashlib.md5(blob.encode('utf-8')).hexdigest()[:10]
+
+
 def _normalize_findings(findings):
     """findings 入参兼容元组 (level,title,detail) 与 dict {level,title,detail}。"""
     out = []
@@ -235,6 +253,11 @@ def save_check(payload: dict, db_path=None, conn=None) -> dict:
     findings = _normalize_findings(payload.get('findings'))
     counts = {lv: sum(1 for f in findings if f['level'] == lv) for lv in LEVELS}
     check_id = make_check_id(kind, code, check_date, seed=payload.get('name') or payload.get('text') or '')
+    # profile/portfolio 用的是固定 code；同一天做两份不同问卷/两个不同组合时，
+    # 只靠 kind:code:日期 会互相覆盖。追加稳定对象指纹：同对象重跑仍幂等，
+    # 不同对象各占一行（v2.5 修）。
+    if kind in SINGLETON_KINDS and code:
+        check_id = f'{check_id}:{_object_fingerprint(payload)}'
 
     compare = None
     if code and kind in COMPARE_KINDS:

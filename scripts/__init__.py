@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""licai-guardian v2.4 知识库/数据库交互层
+"""licai-guardian v2.6 知识库/数据库交互层
 
 模块：
   kb_http      零依赖 HTTP JSON 工具（头键名原样发送，ima 服务端按原样校验）

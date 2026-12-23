@@ -141,8 +141,8 @@ class TestMcpAutosave:
 def test_version_chain():
     import json
     import mcp_server
-    assert mcp_server.SERVER_VERSION == "2.4.0"
+    assert mcp_server.SERVER_VERSION == "2.6.0"
     meta = json.loads((ROOT / "_meta.json").read_text(encoding="utf-8"))
-    assert meta["version"] == "2.4.0"
-    assert "v2.4" in (SCRIPTS / "__init__.py").read_text(encoding="utf-8")
-    assert "version: 2.4.0" in (ROOT / "SKILL.md").read_text(encoding="utf-8")
+    assert meta["version"] == "2.6.0"
+    assert "v2.6" in (SCRIPTS / "__init__.py").read_text(encoding="utf-8")
+    assert "version: 2.6.0" in (ROOT / "SKILL.md").read_text(encoding="utf-8")

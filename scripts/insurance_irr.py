@@ -432,8 +432,9 @@ def analyze(product='', pay=0.0, pay_years=1, table=None, at=None, value=None,
                            '"演示/预期/计划利率"都不保证。请让销售指出条款中"保证"二字'
                            '所在的页码，抄下来再测一次。')})
             questions.append('合同的保证利率是多少？请指出条款页码（不要拿利益演示表代替）。')
-        # ⑥ 确实划算（IRR≥3% 且合同载明保证利率）
-        if irr_w is not None and irr_w >= 3.0 and compare['保证利率'] is not None:
+        # ⑥ 确实划算（IRR≥3% 且不低于合同保证利率）
+        if irr_w is not None and irr_w >= 3.0 and compare['保证利率'] is not None \
+                and irr_w >= compare['保证利率']:
             findings.append({
                 'level': OK, 'title': '这份合同确实划算（仍要看流动性）',
                 'detail': ('第 %d 年实测 IRR %s，不低于合同保证利率 %s，也跑赢参考的 %s；'
@@ -441,6 +442,17 @@ def analyze(product='', pay=0.0, pay_years=1, table=None, at=None, value=None,
                            '只能用 %s 以内不动的钱买。'
                            % (years_w, _pct(irr_w), _pct(compare['保证利率']),
                               _pct(ref), ('第 %d 年回本' % payback) if payback else '很多年'))})
+        # ⑥b 实测低于合同保证利率：数字与条款对不上，不能给绿灯（v2.5 修）
+        elif irr_w is not None and compare['保证利率'] is not None \
+                and irr_w < compare['保证利率']:
+            findings.append({
+                'level': RED, 'title': '实测年化低于合同保证利率',
+                'detail': ('第 %d 年实测 IRR 只有 %s，低于合同保证利率 %s。'
+                           '写进合同的保证现金价值不该算出更低的收益：'
+                           '多半是抄了「中/高档演示」列，或保证利率被口头说高了。'
+                           % (years_w, _pct(irr_w), _pct(compare['保证利率'])))})
+            questions.append('请指出合同里"保证"二字的页码，并把《现金价值表》'
+                             '"保证现金价值"那一列整页拍照发我，别用利益演示表。')
         elif irr_w is not None and irr_w >= ref and not _find(findings, RED):
             findings.append({
                 'level': OK, 'title': '实测年化不低于参考利率',
@@ -458,6 +470,11 @@ def analyze(product='', pay=0.0, pay_years=1, table=None, at=None, value=None,
         else:
             verdict = ('🟡 数据不够，先补齐现金价值表'
                        '（第 1/5/10/20 年的保证现金价值）和合同保证利率再做判断。')
+    elif _find(findings, RED, '低于合同保证利率'):
+        verdict = ('🔴 实测年化 %s 低于合同保证利率 %s：数字和条款对不上，'
+                   '先核对是不是抄了演示列，签字前把"要问销售的问题"逐条问清。'
+                   % (_pct(irr_w) if irr_w is not None else '算不出',
+                      _pct(compare['保证利率'])))
     elif _find(findings, RED):
         verdict = ('🔴 实测年化 %s、参考 %s：这份保单的收益并不比存款高，'
                    '别把它当存款买，签字前先把"要问销售的问题"逐条问清。'

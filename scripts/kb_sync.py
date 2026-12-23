@@ -170,7 +170,8 @@ def build_bundle(checks: List[Dict], check_date: str = '',
         products = recent_rows or checks
         bundle['moc'] = {'md': kb_render.render_moc(products, dates),
                          'dates': dates, 'products': products}
-    has_content = bool(bundle.get('checks') or bundle.get('digest'))
+    # 单独补推 MOC 也是有效写入：只认 checks/digest 会把 `write --what moc` 变成死命令
+    has_content = bool(bundle.get('checks') or bundle.get('digest') or bundle.get('moc'))
     if not has_content:
         return {}
     return bundle

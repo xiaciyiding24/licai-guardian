@@ -168,7 +168,10 @@ def scan(code, risk_level=None, amount=None):
     risk_level = _norm_risk(risk_level)
 
     ftype = prof["类型"] or ""
-    equity_like = any(k in ftype for k in ("偏股", "股票", "灵活", "平衡", "QDII"))
+    # 口径与 portfolio_check._classify 的「权益类」一致：指数/ETF 也是权益，
+    # 否则小白最常买的指数基金整类跳过「回撤与承受力不匹配」红旗（v2.5 修）。
+    equity_like = any(k in ftype for k in ("偏股", "股票", "灵活", "平衡", "QDII",
+                                           "指数", "ETF", "权益"))
     scale_yi = em.parse_scale_yi(prof["资产规模"]) or em.parse_scale_yi(prof["成立日期_份额"])
 
     # --- 基金本体 ---

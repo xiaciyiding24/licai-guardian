@@ -92,7 +92,7 @@ def sync_markdown(target: Dict, bundle: Dict, wikilinks: bool = False) -> List[s
     """
     written = []
     for c in bundle.get('checks', []):
-        safe = c['title'].replace('/', '-').replace('\\', '-')
+        safe = kb_render.safe_filename(c['title'])
         p = _md_path(target, '查验卡', safe + '.md')
         _write_text(p, c['md'])
         written.append(p)

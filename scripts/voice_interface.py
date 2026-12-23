@@ -394,6 +394,7 @@ class DefaultExecutor:
     def __init__(self, demo=False, db_path=None):
         self.demo = demo
         self.db_path = db_path
+        self.risk_level = None   # 会话内测出的 R1-R5，供后续「体检 代码」按档核对
 
     def _store(self, fn, *a, **kw):
         """落库统一入口：任何失败静默跳过（不影响对话主流程）。"""
@@ -447,6 +448,8 @@ class DefaultExecutor:
     def wmp(self, code):
         import check_wmp_code as cw
         ok, msg = cw.validate(code)
+        # 与命令行/MCP 一致：编码核验也要进查验档案（v2.5 修）
+        self._store(cw.store_result, code, ok, msg)
         if not ok:
             return "编码核验失败：%s" % msg
         return ("格式正确：%s。请本人登录中国理财网 chinawealth.com.cn，"
@@ -550,6 +553,7 @@ class DefaultExecutor:
                         % (i, len(opts)))
             answers.append(ans)
         p = rp.profile_of(answers)
+        self.risk_level = p["等级"].split()[0]   # 让「体检 代码」真的按这档核对
         self._store(rp.store_result, p, answers)
         # 各段模板自带句号，拼接前先剥掉，否则播报里出现「。。」
         alloc = p["配置建议"].rstrip("。")
@@ -682,7 +686,7 @@ class VoiceSession:
         if cmd.action == "manager":
             return ex.manager(cmd.code)
         if cmd.action == "checkup":
-            return ex.checkup(cmd.code)
+            return ex.checkup(cmd.code, getattr(ex, "risk_level", None))
         if cmd.action == "talk":
             return ex.talk(cmd.talk_text)
         if cmd.action == "history":

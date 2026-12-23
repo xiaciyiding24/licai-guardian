@@ -14,6 +14,7 @@
 from __future__ import annotations
 
 import datetime
+import re
 import sys
 
 sys.dont_write_bytecode = True
@@ -61,8 +62,19 @@ def _esc(s):
     return str(s or '').replace('|', '／').replace('\n', ' ')
 
 
+def safe_filename(text, limit: int = 80) -> str:
+    """查验卡标题 → 跨平台合法文件名。
+
+    用户粘贴的对话原文会直接进标题：半角 : ? " 等在 Windows 上非法，
+    会让整个 markdown/obsidian 目标写入失败（v2.5 修）。写读两端共用这一份规则。
+    """
+    s = re.sub(r'[<>:"/\\|?*\x00-\x1f]', '-', str(text or ''))
+    s = re.sub(r'\s+', ' ', s).strip().strip('. ')
+    return s[:limit] or '查验卡'
+
+
 def check_label(code: str, name: str = '', kind: str = '') -> str:
-    name = (name or '').replace('/', '-').replace('\\', '-')
+    name = safe_filename(name)
     kind = KIND_LABEL.get(kind, kind)
     prefix = f'{kind}' if kind else '查验'
     if name:

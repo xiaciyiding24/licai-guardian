@@ -41,7 +41,7 @@ if BASE not in sys.path:
     sys.path.insert(0, BASE)
 
 SERVER_NAME = "licai-guardian"
-SERVER_VERSION = "2.4.0"
+SERVER_VERSION = "2.6.0"
 PROTOCOL_VERSION = "2024-11-05"
 
 INSTRUCTIONS = (
@@ -252,12 +252,20 @@ def _target_for(args):
 # 抛 ValueError 即可由协议层转成 isError:true 的中文说明。
 
 
-def _autosave(store_fn, *payload):
-    """MCP 分析工具自动落库，与命令行口径一致；失败隔离且不改变工具返回。"""
+def _autosave(store_fn, *payload, **kwargs):
+    """MCP 分析工具自动落库，与命令行口径一致；失败隔离且不改变工具返回。
+
+    store_result 自身会吞异常并回 {'error': ...}：这里必须把这类"静默没写进去"
+    记到 stderr，否则工具照样出结果、档案却一直是空的（v2.5 修）。
+    """
     try:
-        return store_fn(*payload)
-    except Exception:  # noqa: BLE001  档案写入不该让分析工具失败
+        saved = store_fn(*payload, **kwargs)
+    except Exception as exc:  # noqa: BLE001  档案写入不该让分析工具失败
+        log("自动落库失败：%s" % exc)
         return None
+    if isinstance(saved, dict) and saved.get("error"):
+        log("自动落库失败：%s" % saved["error"])
+    return saved
 
 
 def _tool_talk_analyze(args):
@@ -357,7 +365,7 @@ def _tool_portfolio_check(args):
     plan = None
     if _bool_arg(args, "with_plan"):
         plan = portfolio_check.rebalance_plan(res, kwargs.get("risk"))
-    _autosave(portfolio_check.store_result, res, plan)
+    _autosave(portfolio_check.store_result, res, plan=plan)
     payload = res if plan is None else dict(res, 调整方案=plan)
     if _bool_arg(args, "markdown"):
         return _text(payload) + "\n\n" + portfolio_check.render_md(res, plan)
@@ -365,13 +373,15 @@ def _tool_portfolio_check(args):
 
 
 def _tool_risk_profile(args):
-    answers = _as_answers(args.get("answers"))
+    # show_questions 是"先拿题目问用户"的第一步，此时还没 answers；
+    # 不能先校验 answers，否则工具描述承诺的标准用法必然报错（v2.5 修）。
     if args.get("show_questions"):
         return _text({"题目": [{"题号": i + 1, "问题": q, "选项": opts}
                               for i, (q, opts) in enumerate(risk_profile.QUESTIONS)],
                       "填法": "answers 传 6 个 1-4 的整数（选第几项就填几），如 '2,2,1,2,2,1'",
                       "总分": "%d-%d，档位见 R1-R5" % (risk_profile.BANDS[0][0],
                                                     risk_profile.BANDS[-1][1])})
+    answers = _as_answers(args.get("answers"))
     p = risk_profile.profile_of(answers)
     _autosave(risk_profile.store_result, p, answers)
     return _text(p)

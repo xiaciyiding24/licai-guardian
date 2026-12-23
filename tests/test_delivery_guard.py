@@ -27,10 +27,10 @@ def test_no_pycache_or_pyc():
 
 
 def test_no_binary_artifacts():
-    """交付包禁止运行时二进制产物；仅放行 README 用的 assets/cover.png 配图。"""
+    """交付包禁止运行时二进制产物；仅放行 README 用的 assets/ 配图（封面 + 中英文能力图）。"""
     exts = {".pyo", ".png", ".jpg", ".jpeg", ".db", ".sqlite", ".docx", ".xlsx", ".zip"}
     bad = [p for p in ROOT.rglob("*") if p.is_file() and p.suffix.lower() in exts
-           and p.relative_to(ROOT).as_posix() != "assets/cover.png"]
+           and not p.relative_to(ROOT).as_posix().startswith("assets/")]
     assert not bad, bad
 
 
@@ -236,6 +236,28 @@ def test_skill_flows_cover_scripts():
     assert heads == ["流程" + order[i] for i in range(len(heads))], \
         "流程编号不连续：%s" % heads
     assert len(heads) >= 6, "v2.2 起至少六个流程（零~五），实际 %d" % len(heads)
+
+
+def test_language_consistency_contract():
+    """v2.6 发布门：语言一致性必须覆盖检测、优先级、混合模式、边界、示例与输出自检。"""
+    skill = (ROOT / "SKILL.md").read_text(encoding="utf-8")
+    anchors = (
+        "## 核心目标：语言一致性（最高优先级）",
+        "### 1. 自动检测与语言锁定",
+        "### 2. 混合语言处理",
+        "### 3. 边界情况",
+        "### 4. 示例",
+        "### 5. 输出要求与发送前自检",
+        "语言一致性优先于",
+        "模板只提供结构",
+    )
+    missing = [anchor for anchor in anchors if anchor not in skill]
+    assert not missing, "SKILL.md 缺少语言一致性契约：%s" % missing
+    assert skill.index(anchors[0]) < skill.index("## 何时使用"), \
+        "语言一致性必须位于业务流程之前"
+    frontmatter = skill.split("---", 2)[1]
+    assert "核心目标" in frontmatter and "混合语言" in frontmatter, \
+        "技能元数据必须体现语言一致性核心目标"
 
 
 # ================================================================ 口径同源

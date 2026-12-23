@@ -45,7 +45,7 @@ python scripts/kb_cli.py add-target --name 名称 --type 类型 [--path 路径] 
 python scripts/kb_cli.py write                    # 今日全部查验 → 所有目标
 python scripts/kb_cli.py write --date 2026-09-01  # 指定日期
 python scripts/kb_cli.py write --target ima笔记   # 只推某目标
-python scripts/kb_cli.py write --what checks,digest  # 子集（moc 可选）
+python scripts/kb_cli.py write --what checks,digest  # 子集（也可只写 --what moc 补推索引）
 ```
 
 每次推送产出三类笔记：

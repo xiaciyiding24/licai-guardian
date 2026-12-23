@@ -44,14 +44,32 @@ OFFLINE_ANALYSIS_TOOLS = 20  # 与 TOOLS 构造一致，由 test_catalog_* 反�
 
 # ----------------------------------------------------------------- 解释器探测
 
+def _child_env(extra=None):
+    """子进程环境：切断父解释器的 PYTHONHOME/PYTHONPATH 泄漏。
+
+    本机默认 `python` 是 LibreOffice 内置的 3.13，它把 PYTHONHOME 与 PYTHONPATH 指向
+    自己那套 3.13 stdlib。由 pytest（该解释器）用 `py -3.14` 起子进程时，这些变量会
+    原样传进去，3.14 于是加载 3.13 的 socket.py，报
+    `Error in sitecustomize; ImportError: DLL load failed while importing _socket`
+    并在收到第一帧前退出。py.exe 从 shell 直接启动会自行清理，从 Python 进程启动不会，
+    因此测试脚手架必须显式隔离；保留 PYTHONPYCACHEPREFIX 等与字节码/编码有关的变量。
+    """
+    env = dict(os.environ)
+    for key in ("PYTHONHOME", "PYTHONPATH", "PYTHONEXECUTABLE", "PYTHONUSERBASE"):
+        env.pop(key, None)
+    if extra:
+        env.update(extra)
+    return env
+
+
 def _py_prefix():
     """返回 [py 路径, '-3.14']；真不可用时返回 None（测试会明确 skip，不静默通过）。"""
     launcher = shutil.which("py")
     if not launcher:
         return None
     try:
-        p = subprocess.run([launcher, "-3.14", "-c", "import sys"],
-                           capture_output=True, timeout=30)
+        p = subprocess.run([launcher, "-3.14", "-c", "import sys, socket"],
+                           capture_output=True, timeout=30, env=_child_env())
     except (OSError, subprocess.TimeoutExpired):
         return None
     return [launcher, "-3.14"] if p.returncode == 0 else None
@@ -90,10 +108,11 @@ class McpChild(object):
 
     def __init__(self, work_dir):
         assert PY_PREFIX is not None, "py -3.14 不可用"
-        env = dict(os.environ)
-        env["LICAI_DB_PATH"] = str(work_dir / "db" / "check_history.db")
-        env["LICAI_STATE_DIR"] = str(work_dir / "state")
-        env["PYTHONPYCACHEPREFIX"] = str(work_dir / "pycache")   # 字节码绝不进仓库树
+        env = _child_env({
+            "LICAI_DB_PATH": str(work_dir / "db" / "check_history.db"),
+            "LICAI_STATE_DIR": str(work_dir / "state"),
+            "PYTHONPYCACHEPREFIX": str(work_dir / "pycache"),   # 字节码绝不进仓库树
+        })
         self.proc = subprocess.Popen(
             PY_PREFIX + ["-X", "utf8", str(SCRIPT)],
             cwd=str(ROOT), stdin=subprocess.PIPE, stdout=subprocess.PIPE,
@@ -238,7 +257,7 @@ def test_server_imports_without_third_party_and_writes_no_stdout(tmp_path):
     code = ("import sys; sys.path.insert(0, r'%s'); import mcp_server as m;"
             "sys.stderr.write('%%d|%%s|%%s' %% (m.tool_count(),"
             " 'requests' in sys.modules, 'em_api' in sys.modules))" % str(ROOT / "scripts"))
-    env = dict(os.environ, PYTHONPYCACHEPREFIX=str(tmp_path / "pycache"))
+    env = _child_env({"PYTHONPYCACHEPREFIX": str(tmp_path / "pycache")})
     p = subprocess.run(PY_PREFIX + ["-X", "utf8", "-B", "-c", code],
                        capture_output=True, timeout=READ_TIMEOUT, cwd=str(ROOT), env=env)
     assert p.stdout == b"", "import 期向 stdout 写了东西：%r" % p.stdout[:200]
