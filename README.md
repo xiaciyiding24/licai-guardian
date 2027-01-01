@@ -8,7 +8,7 @@
 >
 > **English** · Licai Guardian: pre-purchase checks on products, manager backgrounds and 27 sales-talk red flags, plus insurance IRR, A/C fee break-even and portfolio checkups.
 
-**Start here / 从这里开始** · [⚡ Quickstart / 30 秒上手](#quickstart) · [中文能力地图](#capability-map-zh) · [English capability map](#capability-map-en) · [English](#english) · [Download ZIP / 下载](https://github.com/xiaciyiding24/licai-guardian/releases/latest/download/licai-guardian.zip) · [All 29 Skills / 全部合集](https://github.com/xiaciyiding24/xiaciyiding24)
+**Start here / 从这里开始** · [⚡ Quickstart / 30 秒上手](#quickstart) · [中文能力地图](#capability-map-zh) · [English capability map](#capability-map-en) · [English](#english) · [Download ZIP / 下载](https://github.com/xiaciyiding24/licai-guardian/releases/latest/download/licai-guardian.zip) · [All 30 Skills / 全部合集](https://github.com/xiaciyiding24/xiaciyiding24)
 
 **配图与描述对应 / Images ↔ descriptions**
 
@@ -31,7 +31,7 @@
 
 > Install this skill: https://github.com/xiaciyiding24/licai-guardian . Read SKILL.md and install its dependencies. Then use talk_analyzer.py to scan this manager pitch — “保本保息，稳赚不赔” (guaranteed principal and interest, no loss) — and explain each hit: what the salesperson said, what it really means, what to ask next, and where to verify officially.
 
-[![Download ZIP](https://img.shields.io/badge/Download_ZIP-2ea44f?style=for-the-badge&logo=github&logoColor=white)](https://github.com/xiaciyiding24/licai-guardian/releases/latest/download/licai-guardian.zip) [![All_29_Skills](https://img.shields.io/badge/All_29_Skills-0969da?style=for-the-badge&logo=github&logoColor=white)](https://github.com/xiaciyiding24/xiaciyiding24)
+[![Download ZIP](https://img.shields.io/badge/Download_ZIP-2ea44f?style=for-the-badge&logo=github&logoColor=white)](https://github.com/xiaciyiding24/licai-guardian/releases/latest/download/licai-guardian.zip) [![All_30_Skills](https://img.shields.io/badge/All_30_Skills-0969da?style=for-the-badge&logo=github&logoColor=white)](https://github.com/xiaciyiding24/xiaciyiding24)
 
 ⭐ [喜欢就点个 Star / Star this repo](https://github.com/xiaciyiding24/licai-guardian/stargazers) — 你的 Star 会帮助更多人发现这个 Skill。/ Your star helps more people discover it.
 
